@@ -31,7 +31,8 @@ if [ ! -f build/AppIcon.icns ] || [ icono.conf -nt build/AppIcon.icns ]; then
 fi
 cp build/AppIcon.icns build/Faro.app/Contents/Resources/
 
-codesign --force --deep --sign - build/Faro.app
+# Requisito fijo: macOS reconoce la app por su identificador y conserva los permisos al actualizar.
+codesign --force --deep --sign - -r='designated => identifier "io.github.caraya05.faro"' build/Faro.app
 
 if [ "${1:-}" = "--zip" ]; then
   rm -f build/Faro.zip
