@@ -14,6 +14,17 @@
   · macOS 26 o posterior · Apple silicon e Intel · Gratis y de código abierto
 </p>
 
+<p align="center">
+  <a href="https://github.com/caraya05/faro/releases/latest"><img src="https://img.shields.io/github/v/release/caraya05/faro?label=versi%C3%B3n&color=orange" alt="Versión"></a>
+  <a href="https://github.com/caraya05/faro/releases"><img src="https://img.shields.io/github/downloads/caraya05/faro/total?label=descargas" alt="Descargas"></a>
+  <img src="https://img.shields.io/badge/macOS-26%2B-black?logo=apple" alt="macOS 26 o posterior">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-blue" alt="Licencia MIT"></a>
+</p>
+
+<p align="center">
+  <img src="docs/alerta.png" width="820" alt="La alerta de Faro a pantalla completa">
+</p>
+
 ---
 
 ## ¿Para quién es?
@@ -44,6 +55,10 @@ Para quien **no ve bien o se le pasan** las notificaciones pequeñas de macOS: t
 
 ## Cómo se usa
 
+<p align="center">
+  <img src="docs/ventana.png" width="640" alt="La ventana de Faro con los avisos de hoy">
+</p>
+
 1. Pulsa **+** (o ⌘N), escribe qué tienes que recordar, elige día y hora y pulsa **Añadir**.
 2. Pulsa la campana de la barra de herramientas (**Probar alerta**) para ver cómo se verá.
 3. Para usar tus recordatorios de Apple: en la barra lateral, **Conectar con Recordatorios** → entra en una lista → pulsa la **campana** de los que quieras en grande, o activa **«Avisar en grande de toda la lista»**.
@@ -54,6 +69,14 @@ Para quien **no ve bien o se le pasan** las notificaciones pequeñas de macOS: t
 
 - **Recordatorios** (opcional): solo si conectas tus listas de Apple. Faro no borra nada de tu cuenta; solo marca como hechos los que tú confirmas.
 - **Nada sale de tu Mac**: sin internet, sin cuentas, sin estadísticas ni publicidad. Tus avisos se guardan en `~/Library/Application Support/Faro`.
+
+## Preguntas frecuentes
+
+- **¿Por qué macOS dice que no puede comprobar la app?** Porque no está firmada con una cuenta de desarrollador de pago de Apple (cuesta 99 $ al año). El código está aquí, a la vista. Ábrela una vez con «Abrir igualmente» (ver arriba) y no vuelve a preguntar.
+- **¿Cómo la actualizo?** Descarga la versión nueva y reemplaza la app en **Aplicaciones**. Tus datos y ajustes se conservan.
+- **¿Cómo la desinstalo?** Arrástrala a la Papelera, o usa [Barrido](https://github.com/caraya05/barrido) para quitarla junto con sus ajustes.
+- **¿Funciona con la pantalla bloqueada o con el Mac dormido?** No: Faro avisa mientras usas el Mac. Si estaba dormido, el aviso aparece en cuanto lo despiertas.
+- **¿Puedo quitar la voz o el sonido?** Sí, en **Ajustes** (⌘,): elige otro sonido o desactiva «Leer el aviso en voz alta».
 
 ## Compilar desde el código
 
@@ -71,12 +94,14 @@ open build/Faro.app
 
 ## Más apps de la misma familia
 
-| | |
-|---|---|
-| [**Barrido**](https://github.com/caraya05/barrido) | Desinstala apps del todo, con los archivos que dejan escondidos. |
-| [**Transforma**](https://github.com/caraya05/transforma) | Convierte fotos, vídeos y audio arrastrando y soltando. |
-| [**Folio**](https://github.com/caraya05/folio) | Une, ordena, firma y comprime PDFs. |
-| [**Burbuja**](https://github.com/caraya05/burbuja) | Graba tu pantalla con tu cámara en una burbuja. |
+Todas gratis, de código abierto y sin enviar nada a internet.
+
+| | | |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/caraya05/barrido/main/docs/icono.png" width="40" alt=""> | [**Barrido**](https://github.com/caraya05/barrido) | Desinstala apps del todo, con los archivos que dejan escondidos. |
+| <img src="https://raw.githubusercontent.com/caraya05/transforma/main/docs/icono.png" width="40" alt=""> | [**Transforma**](https://github.com/caraya05/transforma) | Convierte fotos, vídeos y audio arrastrando y soltando. |
+| <img src="https://raw.githubusercontent.com/caraya05/folio/main/docs/icono.png" width="40" alt=""> | [**Folio**](https://github.com/caraya05/folio) | Une, ordena, firma y comprime PDFs. |
+| <img src="https://raw.githubusercontent.com/caraya05/burbuja/main/docs/icono.png" width="40" alt=""> | [**Burbuja**](https://github.com/caraya05/burbuja) | Graba tu pantalla con tu cámara en una burbuja. |
 
 ## Licencia
 
