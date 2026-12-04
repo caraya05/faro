@@ -7,7 +7,7 @@ import ServiceManagement
 // MARK: - Modelo
 
 enum Repeticion: String, Codable, CaseIterable, Identifiable {
-    case nunca, diario, lunesAViernes, semanal, mensual
+    case nunca, diario, lunesAViernes, semanal, mensual, intervalo
     var id: String { rawValue }
     var nombre: String {
         switch self {
@@ -16,6 +16,7 @@ enum Repeticion: String, Codable, CaseIterable, Identifiable {
         case .lunesAViernes: return "De lunes a viernes"
         case .semanal: return "Cada semana"
         case .mensual: return "Cada mes"
+        case .intervalo: return "Cada cierto tiempo"
         }
     }
 }
@@ -36,6 +37,19 @@ struct Recordatorio: Codable, Identifiable, Equatable {
     var listaNombre: String? = nil
     var rgb: [Double]? = nil
     var repiteApple = false
+    // Avisos «cada cierto tiempo», solo dentro de una franja del día (minutos desde las 0:00).
+    var cadaMinutos: Int? = nil
+    var desdeMin: Int? = nil
+    var hastaMin: Int? = nil
+
+    /// «Cada 2 h, de 9:00 a 21:00», «Todos los días»…
+    var textoRepeticion: String {
+        guard repeticion == .intervalo else { return repeticion.nombre }
+        let c = cadaMinutos ?? 60
+        let cada = c % 60 == 0 ? "\(c / 60) h" : c > 60 ? "\(c / 60) h \(c % 60) min" : "\(c) min"
+        func h(_ m: Int) -> String { String(format: "%d:%02d", m / 60, m % 60) }
+        return "Cada \(cada), de \(h(desdeMin ?? 9 * 60)) a \(h(hastaMin ?? 21 * 60))"
+    }
 
     var esDeApple: Bool { appleID != nil }
     var sinFecha: Bool { fecha == .distantFuture }
@@ -345,7 +359,7 @@ final class Almacen: ObservableObject {
                 recordatorios.remove(at: i)
             } else {
                 r.pospuestoHasta = nil
-                if let s = Self.siguiente(r.fecha, r.repeticion) { r.fecha = s } else { r.completado = true }
+                if let s = Self.siguiente(r) { r.fecha = s } else { r.completado = true }
                 recordatorios[i] = r
             }
         }
@@ -388,14 +402,21 @@ final class Almacen: ObservableObject {
         revisar()
     }
 
-    static func siguiente(_ fecha: Date, _ rep: Repeticion) -> Date? {
+    static func siguiente(_ r: Recordatorio) -> Date? {
+        let rep = r.repeticion
         guard rep != .nunca else { return nil }
         let cal = Calendar.current
         let ahora = Date()
-        var d = fecha
+        // Cada cierto tiempo: contando desde ahora (desde que lo hiciste), dentro de la franja.
+        if rep == .intervalo {
+            let cada = Double(max(r.cadaMinutos ?? 60, 1)) * 60
+            let d = ahora.addingTimeInterval(cada)
+            return encajar(r, desde: cal.date(bySetting: .second, value: 0, of: d) ?? d, cal: cal)
+        }
+        var d = r.fecha
         repeat {
             switch rep {
-            case .nunca: return nil
+            case .nunca, .intervalo: return nil
             case .diario: d = cal.date(byAdding: .day, value: 1, to: d)!
             case .lunesAViernes:
                 repeat { d = cal.date(byAdding: .day, value: 1, to: d)! } while cal.isDateInWeekend(d)
@@ -403,6 +424,23 @@ final class Almacen: ObservableObject {
             case .mensual: d = cal.date(byAdding: .month, value: 1, to: d)!
             }
         } while d <= ahora
+        return d
+    }
+}
+
+extension Almacen {
+    /// Lleva la fecha a la franja del aviso: si cae antes, al principio de la franja; si cae después, al día siguiente.
+    nonisolated static func encajar(_ r: Recordatorio, desde d: Date, cal: Calendar = .current) -> Date {
+        let ini = r.desdeMin ?? 0, fin = r.hastaMin ?? 24 * 60 - 1
+        let m = cal.component(.hour, from: d) * 60 + cal.component(.minute, from: d)
+        let dia = cal.startOfDay(for: d)
+        func a(_ dia: Date, _ min: Int) -> Date { cal.date(byAdding: .minute, value: min, to: dia) ?? d }
+        if ini <= fin {
+            if m < ini { return a(dia, ini) }
+            if m > fin { return a(cal.date(byAdding: .day, value: 1, to: dia) ?? dia, ini) }
+        } else if m > fin && m < ini {
+            return a(dia, ini)   // franja que pasa la medianoche (p. ej. de 22:00 a 6:00)
+        }
         return d
     }
 }
@@ -1012,7 +1050,7 @@ struct FilaRecordatorio: View {
                     Text(cuandoTexto(r.momento))
                     if r.repeticion != .nunca {
                         Image(systemName: "repeat")
-                        Text(r.repeticion.nombre)
+                        Text(r.textoRepeticion)
                     }
                     if r.repiteApple { Image(systemName: "repeat") }
                     if r.pospuestoHasta != nil { Image(systemName: "zzz") }
@@ -1086,8 +1124,18 @@ struct EditorRecordatorio: View {
         VStack(spacing: 0) {
             Form {
                 Section {
-                    TextField("Título", text: $b.valor.titulo, prompt: Text("Ej.: Tomar la pastilla"))
+                    TextField("Título", text: $b.valor.titulo, prompt: Text(esNuevo ? "Ej.: mañana a las 9 llamar al banco" : "Ej.: Tomar la pastilla"))
                         .font(.title3)
+                    if esNuevo, case let i = Interprete.leer(b.valor.titulo), i.entendido, !i.titulo.isEmpty {
+                        HStack(spacing: 8) {
+                            Image(systemName: "wand.and.stars").foregroundStyle(.tint)
+                            Text("«\(i.titulo)» · \(resumenInterpretado(i))")
+                                .font(.callout).foregroundStyle(.secondary).lineLimit(2)
+                            Spacer()
+                            Button("Usar") { aplicar(i) }
+                                .buttonStyle(.glassProminent).controlSize(.small)
+                        }
+                    }
                     TextField("Notas", text: $b.valor.nota, prompt: Text("Opcional"), axis: .vertical)
                         .lineLimit(1...4)
                 }
@@ -1106,6 +1154,24 @@ struct EditorRecordatorio: View {
                     }
                     Picker("Repetir", selection: $b.valor.repeticion) {
                         ForEach(Repeticion.allCases) { Text($0.nombre).tag($0) }
+                    }
+                    .onChange(of: b.valor.repeticion) { _, nueva in
+                        if nueva == .intervalo {
+                            if b.valor.cadaMinutos == nil { b.valor.cadaMinutos = 60 }
+                            if b.valor.desdeMin == nil { b.valor.desdeMin = 9 * 60 }
+                            if b.valor.hastaMin == nil { b.valor.hastaMin = 21 * 60 }
+                        }
+                    }
+                    if b.valor.repeticion == .intervalo {
+                        Picker("Cada", selection: Binding(get: { b.valor.cadaMinutos ?? 60 }, set: { b.valor.cadaMinutos = $0 })) {
+                            ForEach([15, 30, 45, 60, 90, 120, 180, 240], id: \.self) { m in
+                                Text(m < 60 ? "\(m) minutos" : m % 60 == 0 ? (m == 60 ? "1 hora" : "\(m / 60) horas") : "1 h y media").tag(m)
+                            }
+                        }
+                        HStack {
+                            DatePicker("Solo de", selection: horaBinding(\.desdeMin, 9 * 60), displayedComponents: .hourAndMinute)
+                            DatePicker("a", selection: horaBinding(\.hastaMin, 21 * 60), displayedComponents: .hourAndMinute)
+                        }
                     }
                 }
                 Section("Color") {
@@ -1141,7 +1207,26 @@ struct EditorRecordatorio: View {
             .controlSize(.large)
             .padding(16)
         }
-        .frame(width: 480, height: 500)
+        .frame(width: 480, height: b.valor.repeticion == .intervalo ? 590 : 520)
+    }
+
+    private func horaBinding(_ k: WritableKeyPath<Recordatorio, Int?>, _ porDefecto: Int) -> Binding<Date> {
+        Binding(get: {
+            let m = b.valor[keyPath: k] ?? porDefecto
+            return Calendar.current.date(byAdding: .minute, value: m, to: Calendar.current.startOfDay(for: Date())) ?? Date()
+        }, set: { d in
+            let c = Calendar.current.dateComponents([.hour, .minute], from: d)
+            b.valor[keyPath: k] = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+        })
+    }
+
+    private func aplicar(_ i: Interpretado) {
+        b.valor.titulo = i.titulo
+        if let f = i.fecha { b.valor.fecha = f }
+        b.valor.repeticion = i.repeticion
+        b.valor.cadaMinutos = i.cadaMinutos
+        b.valor.desdeMin = i.desdeMin
+        b.valor.hastaMin = i.hastaMin
     }
 
     private func guardar() {
@@ -1149,6 +1234,7 @@ struct EditorRecordatorio: View {
         r.titulo = r.titulo.trimmingCharacters(in: .whitespacesAndNewlines)
         r.completado = false
         r.pospuestoHasta = nil
+        if r.repeticion == .intervalo { r.fecha = Almacen.encajar(r, desde: r.fecha) }
         if esNuevo { almacen.agregar(r) } else { almacen.actualizar(r) }
         dismiss()
     }
@@ -1167,6 +1253,7 @@ struct AjustesView: View {
     @AppStorage("escala") var escala = 1.0
     @AppStorage("leerEnVoz") var leerEnVoz = true
     @AppStorage("sonido") var sonido = "Glass"
+    @AppStorage("atajoRapido") var atajoRapido = true
     @StateObject private var alIniciar = Caja(SMAppService.mainApp.status == .enabled)
 
     let sonidos = ["Glass", "Ping", "Hero", "Submarine", "Funk", "Sosumi", "Blow", "Purr"]
@@ -1196,6 +1283,13 @@ struct AjustesView: View {
                     .help("Escuchar")
                 }
                 Toggle("Leer el aviso en voz alta", isOn: $leerEnVoz)
+            }
+            Section {
+                Toggle("Crear avisos desde cualquier app con ⌥⇧⌘A", isOn: $atajoRapido)
+                    .onChange(of: atajoRapido) { _, si in AtajoRapido.compartido.activar(si) }
+            } footer: {
+                Text("Se abre una barra donde escribes el aviso como lo dirías: «mañana a las 9 llamar al banco», «cada 2 horas levántate».")
+                    .foregroundStyle(.secondary)
             }
             Section {
                 Toggle("Abrir al iniciar sesión", isOn: $alIniciar.valor)
@@ -1237,6 +1331,8 @@ struct MenuBarra: View {
             openWindow(id: "principal")
             NSApp.activate(ignoringOtherApps: true)
         }
+        Button("Aviso rápido…") { PanelRapido.compartido.mostrar() }
+            .keyboardShortcut("a", modifiers: [.command, .option, .shift])
         Button("Probar alerta") { almacen.probar() }
         SettingsLink { Text("Ajustes…") }
         Divider()
@@ -1252,7 +1348,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         MainActor.assumeIsolated {
             Almacen.shared.revisar()
+            AtajoRapido.compartido.activar(UserDefaults.standard.object(forKey: "atajoRapido") as? Bool ?? true)
             if CommandLine.arguments.contains("--probar") { Almacen.shared.probar() }
+            if CommandLine.arguments.contains("--rapido") { PanelRapido.compartido.mostrar() }
         }
     }
 }

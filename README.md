@@ -35,7 +35,9 @@ Para quien **no ve bien o se le pasan** las notificaciones pequeñas de macOS: t
 
 - **Alerta a pantalla completa** con fondo de cristal, título enorme, sonido que se repite y lectura en voz alta.
 - **Listo** con un clic (o la tecla Intro) o **posponer** 5, 10 o 30 minutos.
-- **Repeticiones**: una vez, todos los días, de lunes a viernes, cada semana o cada mes.
+- **Escríbelo como lo dirías**: «mañana a las 9 llamar al banco», «el viernes a las 8 y media de la noche cena con Ana», «en 20 minutos sacar la pizza». Faro entiende el día, la hora y la repetición, y deja el resto como título.
+- **Desde cualquier app**: pulsa **⌥⇧⌘A**, escribe el aviso en la barra que aparece y pulsa Intro. No hace falta abrir Faro.
+- **Repeticiones**: una vez, todos los días, de lunes a viernes, cada semana, cada mes o **cada cierto tiempo** («cada 2 horas, levántate»), solo dentro de la franja del día que elijas (por ejemplo, de 9:00 a 18:00).
 - **Usa los recordatorios que ya tienes** en la app Recordatorios de Apple (y en tu iPhone, por iCloud): eliges con una campana 🔔 cuáles quieres ver en grande, o una lista entera. Al pulsar «Listo» se marcan como hechos también en Recordatorios.
 - **Tamaño de letra ajustable** (hasta 180 %), varios sonidos, y se puede abrir al iniciar sesión.
 - Vive en la **barra de menús**: sigue avisando aunque cierres la ventana.
@@ -59,7 +61,8 @@ Para quien **no ve bien o se le pasan** las notificaciones pequeñas de macOS: t
   <img src="docs/ventana.png" width="640" alt="La ventana de Faro con los avisos de hoy">
 </p>
 
-1. Pulsa **+** (o ⌘N), escribe qué tienes que recordar, elige día y hora y pulsa **Añadir**.
+1. Pulsa **+** (o ⌘N), escribe qué tienes que recordar, elige día y hora y pulsa **Añadir**. Si escribes la fecha en el título («mañana a las 9 llamar al banco»), Faro te la propone: pulsa **Usar**.
+   O, desde cualquier app, pulsa **⌥⇧⌘A** y escríbelo ahí.
 2. Pulsa la campana de la barra de herramientas (**Probar alerta**) para ver cómo se verá.
 3. Para usar tus recordatorios de Apple: en la barra lateral, **Conectar con Recordatorios** → entra en una lista → pulsa la **campana** de los que quieras en grande, o activa **«Avisar en grande de toda la lista»**.
 
@@ -113,6 +116,6 @@ Todas gratis, de código abierto y sin enviar nada a internet.
 <details>
 <summary><b>English</b></summary>
 
-**Faro** shows your reminders **full-screen**, in large type, with a repeating sound and spoken aloud, until you dismiss or snooze them — made for people who miss macOS's small notifications. It can also pick specific reminders (or whole lists) from Apple Reminders and show only those in big. No network, no accounts, no tracking. macOS 26+, universal (Apple silicon & Intel). [Download](https://github.com/caraya05/faro/releases/latest/download/Faro.zip). First launch: System Settings › Privacy & Security › *Open Anyway*. Build with `./compilar.sh` (Command Line Tools only). MIT license.
+**Faro** shows your reminders **full-screen**, in large type, with a repeating sound and spoken aloud, until you dismiss or snooze them — made for people who miss macOS's small notifications. Type reminders the way you'd say them in Spanish («mañana a las 9 llamar al banco», «cada 2 horas levántate») — from the app or from anywhere with ⌥⇧⌘A — and set interval reminders that only fire within a time window. It can also pick specific reminders (or whole lists) from Apple Reminders and show only those in big. No network, no accounts, no tracking. macOS 26+, universal (Apple silicon & Intel). [Download](https://github.com/caraya05/faro/releases/latest/download/Faro.zip). First launch: System Settings › Privacy & Security › *Open Anyway*. Build with `./compilar.sh` (Command Line Tools only). MIT license.
 
 </details>
