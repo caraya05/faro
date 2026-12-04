@@ -58,11 +58,16 @@ Para quien **no ve bien o se le pasan** las notificaciones pequeñas de macOS: t
 ## Cómo se usa
 
 <p align="center">
-  <img src="docs/ventana.png" width="640" alt="La ventana de Faro con los avisos de hoy">
+  <img src="docs/ventana.png" width="640" alt="La ventana de Faro con los avisos de hoy, uno de ellos cada hora de 9:00 a 23:00">
 </p>
 
 1. Pulsa **+** (o ⌘N), escribe qué tienes que recordar, elige día y hora y pulsa **Añadir**. Si escribes la fecha en el título («mañana a las 9 llamar al banco»), Faro te la propone: pulsa **Usar**.
    O, desde cualquier app, pulsa **⌥⇧⌘A** y escríbelo ahí.
+
+<p align="center">
+  <img src="docs/rapido.png" width="560" alt="La barra rápida de Faro: se escribe «mañana a las 9 llamar al banco» y Faro entiende «Llamar al banco, mañana a las 9:00»">
+</p>
+
 2. Pulsa la campana de la barra de herramientas (**Probar alerta**) para ver cómo se verá.
 3. Para usar tus recordatorios de Apple: en la barra lateral, **Conectar con Recordatorios** → entra en una lista → pulsa la **campana** de los que quieras en grande, o activa **«Avisar en grande de toda la lista»**.
 
