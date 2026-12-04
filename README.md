@@ -98,6 +98,8 @@ cd faro
 open build/Faro.app
 ```
 
+Al subir cambios a `main`, GitHub compila la app y, si la versión de `Info.plist` es nueva, publica esa versión con el `.zip` listo para descargar ([`publicar.yml`](.github/workflows/publicar.yml)). Si activas el hook con `git config core.hooksPath .githooks`, cada `git push` además la compila e instala en `/Applications`.
+
 `./compilar.sh --zip` crea además el `.zip` listo para publicar.
 
 ## Más apps de la misma familia
