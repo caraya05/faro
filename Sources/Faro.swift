@@ -742,7 +742,6 @@ struct VistaPrincipal: View {
                     Button { crear() } label: { Label("Nuevo aviso", systemImage: "plus") }
                         .keyboardShortcut("n")
                         .help("Nuevo aviso (⌘N)")
-                    BotonMarcaDesarrollador()
                 }
             }
         }
@@ -1370,6 +1369,7 @@ struct MenuBarra: View {
             .keyboardShortcut("a", modifiers: [.command, .option, .shift])
         Button("Probar alerta") { almacen.probar() }
         SettingsLink { Text("Ajustes…") }
+        Button("Acerca de Faro") { AcercaDe.compartido.mostrar() }
         Divider()
         Button("Salir") { NSApp.terminate(nil) }.keyboardShortcut("q")
     }
@@ -1442,6 +1442,7 @@ struct FaroApp: App {
             VistaPrincipal().environmentObject(almacen)
         }
         .defaultSize(width: 620, height: 720)
+        .commands { ComandosAcercaDe() }
         MenuBarExtra {
             MenuBarra().environmentObject(almacen)
         } label: {
