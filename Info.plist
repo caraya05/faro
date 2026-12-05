@@ -36,5 +36,16 @@
 	<string>© 2026 caraya05 · Licencia MIT</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>io.github.caraya05.faro</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>faro</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

@@ -3,6 +3,7 @@ import AppKit
 import AVFoundation
 import EventKit
 import ServiceManagement
+import WidgetKit
 
 // MARK: - Modelo
 
@@ -141,14 +142,14 @@ final class Almacen: ObservableObject {
     @Published var activos: [UUID] = []
 
     // Recordatorios de Apple
-    @Published var deApple: [Recordatorio] = []
+    @Published var deApple: [Recordatorio] = [] { didSet { exportarWidget() } }
     @Published var listasApple: [ListaApple] = []
     @Published var accesoApple = EKEventStore.authorizationStatus(for: .reminder)
     @Published var destacados = Set(UserDefaults.standard.stringArray(forKey: "destacadosApple") ?? []) {
-        didSet { UserDefaults.standard.set(Array(destacados), forKey: "destacadosApple") }
+        didSet { UserDefaults.standard.set(Array(destacados), forKey: "destacadosApple"); exportarWidget() }
     }
     @Published var listasDestacadas = Set(UserDefaults.standard.stringArray(forKey: "listasDestacadas") ?? []) {
-        didSet { UserDefaults.standard.set(Array(listasDestacadas), forKey: "listasDestacadas") }
+        didSet { UserDefaults.standard.set(Array(listasDestacadas), forKey: "listasDestacadas"); exportarWidget() }
     }
     private var pospuestosApple: [String: Date] = [:]
     private var uuidsApple: [String: UUID] = [:]
@@ -158,6 +159,7 @@ final class Almacen: ObservableObject {
     private var actividad: NSObjectProtocol?
     private var observador: NSObjectProtocol?
     private let archivo: URL
+    private let archivoWidget: URL
 
     private init() {
         let soporte = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -168,6 +170,7 @@ final class Almacen: ObservableObject {
         }
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         archivo = dir.appendingPathComponent("recordatorios.json")
+        archivoWidget = dir.appendingPathComponent("widget.json")
         if let data = try? Data(contentsOf: archivo),
            let lista = try? JSONDecoder().decode([Recordatorio].self, from: data) {
             recordatorios = lista.filter { !$0.esPrueba }
@@ -188,6 +191,7 @@ final class Almacen: ObservableObject {
             MainActor.assumeIsolated { Almacen.shared.cargarApple() }
         }
         cargarApple()
+        exportarWidget()
     }
 
     // MARK: Listas que ve la interfaz
@@ -221,10 +225,40 @@ final class Almacen: ObservableObject {
         if let d = try? enc.encode(recordatorios.filter { !$0.esPrueba }) {
             try? d.write(to: archivo, options: .atomic)
         }
+        exportarWidget()
     }
 
     private func guardarPospuestos() {
         UserDefaults.standard.set(pospuestosApple.mapValues { $0.timeIntervalSince1970 }, forKey: "pospuestosApple")
+        exportarWidget()
+    }
+
+    /// Guarda una copia ligera de los avisos pendientes para el widget nativo de macOS.
+    func exportarWidget() {
+        struct ItemWidget: Encodable {
+            let id: String
+            let titulo: String
+            let nota: String
+            let momento: Date
+            let sinFecha: Bool
+            let color: Int
+            let rgb: [Double]?
+            let listaNombre: String?
+        }
+        struct InstantaneaWidget: Encodable {
+            let actualizado: Date
+            let pendientes: [ItemWidget]
+        }
+        let items = pendientes.prefix(20).map { r in
+            ItemWidget(id: r.id.uuidString, titulo: r.titulo, nota: r.nota,
+                       momento: r.momento, sinFecha: r.sinFecha, color: r.color,
+                       rgb: r.rgb, listaNombre: r.listaNombre)
+        }
+        let snap = InstantaneaWidget(actualizado: Date(), pendientes: items)
+        if let data = try? JSONEncoder().encode(snap) {
+            try? data.write(to: archivoWidget, options: .atomic)
+        }
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     // MARK: Recordatorios de Apple
@@ -708,6 +742,7 @@ struct VistaPrincipal: View {
                     Button { crear() } label: { Label("Nuevo aviso", systemImage: "plus") }
                         .keyboardShortcut("n")
                         .help("Nuevo aviso (⌘N)")
+                    BotonMarcaDesarrollador()
                 }
             }
         }
@@ -1351,6 +1386,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             AtajoRapido.compartido.activar(UserDefaults.standard.object(forKey: "atajoRapido") as? Bool ?? true)
             if CommandLine.arguments.contains("--probar") { Almacen.shared.probar() }
             if CommandLine.arguments.contains("--rapido") { PanelRapido.compartido.mostrar() }
+        }
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        MainActor.assumeIsolated {
+            for url in urls where url.scheme == "faro" {
+                let partes = url.pathComponents.filter { $0 != "/" }
+                switch url.host {
+                case "nuevo":
+                    PanelRapido.compartido.mostrar()
+                case "completar":
+                    if let raw = partes.first, let id = UUID(uuidString: raw) {
+                        Almacen.shared.listo(id)
+                    }
+                case "posponer":
+                    if let raw = partes.first, let id = UUID(uuidString: raw) {
+                        let min = partes.count > 1 ? (Int(partes[1]) ?? 10) : 10
+                        Almacen.shared.posponer(id, minutos: min)
+                    }
+                case "abrir":
+                    NSApp.activate(ignoringOtherApps: true)
+                    for w in NSApp.windows where w.title == "Faro" {
+                        w.makeKeyAndOrderFront(nil)
+                    }
+                default:
+                    break
+                }
+            }
         }
     }
 }
